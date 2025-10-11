@@ -3,6 +3,32 @@ const exe_query = require("../serviceworker/dbservice").exe_query;
 const path = require("path");
 const fs = require("fs");
 const fsSync = require("fs").promises;
+const bcrypt = require("bcryptjs");
+
+// Users ------------------------
+const get_users = asyncHandler(async (req, res) => {
+  try {
+    const users = await exe_query("SELECT * FROM admins where id = 2");
+    res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
+const update_user = asyncHandler(async (req, res) => {
+  const { id, uname, upwd, uemail, createdat } = req.body;
+  try {
+    const [user] = await exe_query(`select * from admins where id = ?`, [id]);
+    if (user.upwd !== upwd) {
+      const upwdHash = bcrypt.hashSync(upwd, 12);
+      await exe_query(`UPDATE admins SET uname = ?, upwd = ?, uemail = ? WHERE id = ?`, [uname, upwdHash, uemail, id]);
+    } else {
+      await exe_query(`UPDATE admins SET uname = ?, uemail = ? WHERE id = ?`, [uname, uemail, id]);
+    }
+    res.status(200).json({ message: "User updated successfully", success: true });
+  } catch (error) {
+    res.status(500).json({ message: "Internal server error" });
+  }
+});
 
 // days ------------------------
 const get_days = asyncHandler(async (req, res) => {
@@ -165,4 +191,6 @@ module.exports = {
   getFcount,
   deleteFile,
   hidefile,
+  get_users,
+  update_user,
 };

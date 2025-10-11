@@ -1,10 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const { verifyToken } = require("../controllers/authController");
-const { get_days, update_days, get_messages, get_unread_messages, open_message, deletemessage, get_categories, delete_category, add_category, getAllFiles, getFcount, deleteFile, hidefile } = require("../controllers/adminController");
+const { get_days, update_days, get_messages, get_unread_messages, open_message, deletemessage, get_categories, delete_category, add_category, getAllFiles, getFcount, deleteFile, hidefile, get_users, update_user } = require("../controllers/adminController");
 
 // Middleware to verify token for all admin routes
 router.use(verifyToken);
+
+router.get("/users", get_users);
+router.put("/users", update_user);
 
 router.get("/days", get_days);
 router.put("/days", update_days);
